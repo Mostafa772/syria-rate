@@ -1,7 +1,7 @@
 name: Dollar rate
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
   push:
     paths: [update.mjs, .github/workflows/rate.yml]
