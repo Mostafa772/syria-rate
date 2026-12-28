@@ -7,6 +7,7 @@ const key = process.env.EXCHANGER_KEY;
 if (!key) throw new Error("The secret EXCHANGER_KEY is missing.");
 
 const r = await fetch(URL_, { headers: { "X-API-Key": key }, signal: AbortSignal.timeout(20000) });
+console.log("Limits:", JSON.stringify([...r.headers].filter(([k]) => /ratelimit|retry/i.test(k)))); // numbers only, never the key
 if (!r.ok) throw new Error("The rate service answered " + r.status);
 const { data, meta } = await r.json();
 const v = Math.round(Number(data?.sell) * 100) / 100; // sell: what she pays for a dollar
