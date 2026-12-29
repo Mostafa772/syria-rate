@@ -232,12 +232,13 @@ function weather(){
   }
   return `<details id="wx" ${wxo?'open':''}><summary>الطقس: ${head}</summary>${sel}${body}</details>`;
 }
+let wAsk='';
 async function getWx(){
-  const k=town(),c=CITY[k];if(S.fc&&S.fc.c===k&&S.fc.at===today())return;
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7`);
+  const k=town(),c=CITY[k];if(wAsk===k||S.fc&&S.fc.c===k&&S.fc.at===today())return;
+  wAsk=k;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&forecast_days=7`);
     if(!r.ok)return;const j=(await r.json()).daily;sync();if(town()!==k)return;
     S.fc={c:k,at:today(),d:j.time.map(String),x:j.temperature_2m_max.map(Number),n:j.temperature_2m_min.map(Number),r:j.precipitation_sum.map(Number),w:j.wind_speed_10m_max.map(Number)};
-    S.wx[today()]=[S.fc.x[0],S.fc.n[0],S.fc.r[0]];save();if(V==='sup'&&!sub)draw()}catch(e){}
+    S.wx[today()]=[S.fc.x[0],S.fc.n[0],S.fc.r[0]];save();if(V==='sup'&&!sub&&!$('#m input:focus,#sp-box[open]'))draw()}catch(e){}finally{if(wAsk===k)wAsk=''}
 }
 
 /* ---------- The farm year ---------- */
@@ -658,7 +659,7 @@ const A={
 };
 function restore(x,saved){
   const mine=b=>b.moves.filter(m=>!m.old).length+(b.debts||[]).filter(d=>!d.m&&!d.sid).length+(b.miss||[]).length,now=mine(S),d=x.at||x.moves.map(m=>m.d).sort().pop()||'';
-  const fin=()=>{try{if(now)localStorage.setItem(KEY+'-before',JSON.stringify(S))}catch(e){}snap();if((S.rate?.at||'')>(x.rate?.at||''))x.rate=S.rate;S=x;delete S.at;save();leave();toast('رجعت النسخة',1);rTry=0;getRate()};
+  const fin=()=>{try{if(now)localStorage.setItem(KEY+'-before',JSON.stringify(S))}catch(e){}snap();if((S.rate?.at||'')>(x.rate?.at||''))x.rate=S.rate;S=x;delete S.at;save();leave();toast('رجعت النسخة',1);rTry=0;getRate();getWx()};
   now||saved?ask(`${saved?'حُفظ هذا الملف من برنامج آخر مثل Excel. ما تغيّر هناك لا يدخل إلى التطبيق. ':''}في النسخة ${mine(x)} سجل${d?'، حتى '+dm(d):''}. في دفترك الآن ${now}. إذا تابعتِ تحلّ النسخة محل دفترك الحالي.`,[['رجوع'],['نعم، استرجعي النسخة',fin]]):fin();
 }
 
@@ -686,7 +687,7 @@ document.addEventListener('change',async e=>{const t=e.target,k=t.dataset;
   if(t.id==='file'&&t.files[0]){const f=t.files[0];t.value='';let x=null,saved=false;try{const b=await f.arrayBuffer();if(new Uint8Array(b)[0]===80){const g=await fromXlsx(b);x=g?.x;saved=g?.saved}else x=read(new TextDecoder().decode(b))}catch(e){}x?restore(x,saved):toast('هذا الملف ليس نسخة من الدفتر')}
 });
 document.addEventListener('toggle',e=>{if(e.target.id==='wx')wxo=e.target.open},true);
-let day=today();const wake=async()=>{if(!ready)return;const c=sync()||await syncDb();if(c||day!==today()){day=today();if($('#dlg').open)$('#dlg').close();draw()}weekly();getRate()};setInterval(()=>ready&&getRate(),6e5);addEventListener('online',()=>{rTry=0;if(ready)getRate()});
+let day=today();const wake=async()=>{if(!ready)return;const c=sync()||await syncDb();if(c||day!==today()){day=today();if($('#dlg').open)$('#dlg').close();draw()}weekly();getRate();getWx()};setInterval(()=>ready&&getRate(),6e5);addEventListener('online',()=>{rTry=0;if(ready){getRate();getWx()}});
 addEventListener('storage',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
 openBook().then(()=>{draw();if(damaged)toast('كان الدفتر تالفًا، ففتحنا آخر نسخة يومية. راجعي آخر ما سجّلتِ.');weekly();getWx();getRate()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage?.persist?.().catch(()=>{})}catch(e){} // work offline, and ask the phone not to clear the book
