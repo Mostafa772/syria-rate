@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دفتر المحل</title><meta name="robots" content="noindex"><meta name="theme-color" content="#14532d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>مركز لمى الزراعي</title><meta name="robots" content="noindex"><meta name="theme-color" content="#14532d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @font-face{font-family:IBM Plex Sans Arabic;font-style:normal;font-display:swap;font-weight:400;src:url("./f/ibm-plex-sans-arabic-arabic-400-normal.woff2") format(woff2);unicode-range:U+0,U+D,U+20,U+A0,U+600-604,U+606-61B,U+61E-6A1,U+6A3-6FF,U+750-77F,U+8A0,U+8A2-8AC,U+8B3,U+8E4-8FE,U+2010,U+FB51,U+FB53-FB55,U+FB57-FB59,U+FB5B-FB5D,U+FB5F-FB61,U+FB63-FB65,U+FB67-FB69,U+FB6B-FB6D,U+FB6F-FB71,U+FB73-FB75,U+FB77-FB79,U+FB7B-FB7D,U+FB7F-FB81,U+FB83,U+FB85,U+FB87,U+FB89,U+FB8B,U+FB8D,U+FB8F-FB91,U+FB93-FB95,U+FB97-FB99,U+FB9B-FB9D,U+FB9F,U+FBA1,U+FBA5,U+FBA7-FBA9,U+FBAB-FBAD,U+FBAF,U+FBB1-FBC1,U+FBD4-FBD6,U+FBD8,U+FBDA,U+FBDC,U+FBDF,U+FBE1,U+FBE3,U+FBE5-FBE9,U+FBFD-FBFF,U+FC03-FC04,U+FC09-FC0A,U+FC0F-FC10,U+FC13-FC14,U+FC31-FC32,U+FC35-FC36,U+FC3D-FC3E,U+FC42-FC44,U+FC4F-FC50,U+FC59-FC5D,U+FC64-FC65,U+FC67-FC6B,U+FC6D-FC71,U+FC73-FC77,U+FC79-FC7B,U+FC83-FC84,U+FC8A-FC8B,U+FC8D-FC92,U+FC94-FC96,U+FCCC,U+FCD9,U+FCF2-FCF4,U+FCFB-FCFE,U+FD05-FD08,U+FD0D-FD10,U+FD17-FD1A,U+FD21-FD24,U+FD29-FD2C,U+FD3C-FD3F,U+FDF1-FDF2,U+FDF4,U+FDFA-FDFD,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:IBM Plex Sans Arabic;font-style:normal;font-display:swap;font-weight:400;src:url("./f/ibm-plex-sans-arabic-latin-400-normal.woff2") format(woff2);unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
@@ -92,7 +92,7 @@ const num=v=>{let t=digits(v).replace(/[\s٬]/g,'');if(/^[1-9]\d{0,2}(,\d{3})+(\
 const numL=v=>strict(digits(v).replace(/[.,٬،\s](?=\d{3}(?!\d))/g,'').replace(/[٫,،]/g,'.'));
 const norm=s=>String(s).trim().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').toLowerCase();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const CAT={f:'أسمدة',p:'مبيدات وغيرها',s:'بذور',t:'عدة وري'};
+const CAT={f:'أسمدة',p:'مبيدات وغيرها',s:'بذور',t:'عدة ري'};
 const TYPE={out:'بيع',in:'وصول بضاعة',pay:'دفعة للمورّد',ret:'إرجاع للمورّد'};
 const MON=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const WD=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -323,7 +323,7 @@ function alerts(){
 const tiles=()=>{const t=(id,n,l,u)=>`<button class="tile" data-a="nav" data-id="${id}"><span>${n}</span><b>${l}</b><span>${u}</span></button>`,d=m=>m.d===today();
   return `<div class="two" id="tiles" style="margin-top:14px">${t('log','مبيعات اليوم',rt()?li(soldL(d)):'–',usd(S.moves.filter(m=>m.t==='out'&&d(m)).reduce((a,m)=>a+m.q*m.p,0)))}${t('debts','لك عند الزبائن',rt()?lira(owedMe()):'–',usd(owedMe()))}</div>`};
 function vSell(){
-  const hello=S.products.length?'':`<div class="box"><p><b>أهلًا وسهلًا في دفتر المحل</b></p><p class="mut">إذا كان ملف الدفتر موجودًا، يُفتح من هنا لتظهر البضاعة والحسابات.</p><button class="go" style="margin-top:8px" data-a="import">فتح ملف الدفتر</button><p class="mut" style="margin-top:8px">أو بدء دفتر جديد: كتابة اسم أول منتج في خانة البحث.</p><input type="file" id="file" hidden></div>`;
+  const hello=S.products.length?'':`<div class="box"><p><b>أهلاً وسهلا في مركز لمى الزراعي</b></p><p class="mut">إذا كان لديك سجل, افتحه من هنا لتظهر البيانات.</p><button class="go" style="margin-top:8px" data-a="import">تحميل السجل</button><p class="mut" style="margin-top:8px">أو ابدأ سجل جديد, اكتب اسم أول منتج في خانة البحث.</p><input type="file" id="file" hidden></div>`;
   if(!rt())return hello+rateBox()+tiles();
   const s=sale();s.l.forEach(x=>{if(!x.p)x.p=null}); // an empty or unreadable price goes back to the usual one, in plain sight
   return `${hello}${rateBox()}${s.ed?`<div class="box"><p><b>${s.ed.c?'تعديل بيع بالدين: '+esc(s.ed.c):'تعديل بيع نقدًا'}</b></p><p class="mut">${dm(s.d)}</p><div class="two" style="margin-top:8px"><button data-a="secancel">إلغاء التعديل</button><button class="del" data-a="sdel">حذف البيع</button></div>${s.l.length?s.ed.c?'<button class="lnk" data-a="credit">تغيير الزبون أو المبلغ المدفوع</button><br><button class="lnk" data-a="tocash">تحويله إلى بيع نقدًا</button>':'<button class="lnk" data-a="credit">تحويله إلى دين</button>':''}</div>`:''}${picker('بحث عن منتج')}
