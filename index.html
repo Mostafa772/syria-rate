@@ -73,6 +73,7 @@ dialog{border:0;border-radius:12px;padding:18px;width:min(340px,calc(100vw - 32p
 {
 const SEED=/*SEED*/null;
 const KEY='shop-book-v1',$=s=>document.querySelector(s);
+const VER='8 (29/12/2026)',BUILD='ecb064ace1'; // filled in for the phone version only
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dstr(new Date());
@@ -462,7 +463,7 @@ function vLog(){
   const cm=mon??(new Date().getMonth()+1)%12,ml={};S.moves.forEach(m=>{if(m.t==='in'&&D(m.d).getMonth()===cm)ml[m.pid]=(ml[m.pid]||0)+m.q});
   const top=Object.entries(ml).filter(([i])=>P(i)).sort((a,b)=>b[1]*cost(b[0])-a[1]*cost(a[0]));
   return `${rEdit?rateBox():''}<div class="box"><p>مبيعات اليوم</p><p class="big">${T(td)}</p>${rt()&&cr>.5?`<p>نقدًا ${li(td-cr)}، دين ${li(cr)}</p>`:''}<p>هذا الشهر: <b>${T(soldL(m=>m.d.startsWith(mo)))}</b></p></div>
-  <div class="box"><p><b>النسخة الاحتياطية</b></p><p class="mut">الدفتر محفوظ على هذا الهاتف فقط. تُحفظ نسخة Excel تلقائيًا كل أسبوع في التنزيلات. ${S.bk||S.ak?'آخر نسخة: '+dm(S.bk>S.ak?S.bk:S.ak)+'.':'لا توجد نسخة بعد.'}</p><button class="go" style="margin-top:8px" data-a="export">حفظ نسخة من الدفتر</button><button class="wide" style="margin-top:10px" data-a="bsend">إرسال نسخة إلى واتساب</button><button class="lnk" data-a="import">فتح نسخة محفوظة (Excel أو CSV)</button>${had?'<br><button class="lnk" data-a="unrestore">الرجوع إلى الدفتر الذي كان قبل الاسترجاع</button>':''}<input type="file" id="file" hidden><details id="bp"><summary>رقم واتساب للنسخة الأسبوعية</summary><label style="margin-top:0">الرقم الذي يُرسل إليه الملف (اختياري)<input id="bph" inputmode="tel" dir="ltr" value="${esc(S.bph)}"></label><button class="wide" style="margin-top:10px" data-a="bsave">حفظ الرقم</button></details></div>
+  <div class="box"><p><b>النسخة الاحتياطية</b></p><p class="mut">الدفتر محفوظ على هذا الهاتف فقط. تُحفظ نسخة Excel تلقائيًا كل أسبوع في التنزيلات. ${S.bk||S.ak?'آخر نسخة: '+dm(S.bk>S.ak?S.bk:S.ak)+'.':'لا توجد نسخة بعد.'}</p><button class="go" style="margin-top:8px" data-a="export">حفظ نسخة من الدفتر</button><button class="wide" style="margin-top:10px" data-a="bsend">إرسال نسخة إلى واتساب</button><button class="lnk" data-a="import">فتح نسخة محفوظة (Excel أو CSV)</button>${had?'<br><button class="lnk" data-a="unrestore">الرجوع إلى الدفتر الذي كان قبل الاسترجاع</button>':''}<input type="file" id="file" hidden><details id="bp"><summary>رقم واتساب للنسخة الأسبوعية</summary><label style="margin-top:0">الرقم الذي يُرسل إليه الملف (اختياري)<input id="bph" inputmode="tel" dir="ltr" value="${esc(S.bph)}"></label><button class="wide" style="margin-top:10px" data-a="bsave">حفظ الرقم</button></details></div>${VER?`<div class="top" id="ver" style="margin-top:12px"><span class="mut">نسخة التطبيق: ${VER}</span><button class="lnk" data-a="upd">تحديث التطبيق</button></div>`:''}
   <h2>آخر السجلات</h2>${a.slice(0,moreLog?200:20).map(e=>e.h).join('')||'<p class="mut">لا يوجد سجل بعد.</p>'}${a.length>20&&!moreLog?'<button class="lnk" data-a="morelog">عرض سجلات أقدم</button>':''}
   <details id="mo" ${mon!=null?'open':''}><summary>المشتريات حسب الشهر</summary><div class="chips">${MON.map((n,i)=>`<button data-a="mon" data-id="${i}" aria-pressed="${i===cm}">${n}</button>`).join('')}</div>
   <p class="mut">مجموع مشتريات ${MON[cm]}: ${usd(byM[cm])}</p>${top.length?top.slice(0,8).map(([id,q])=>`<div class="row"><div class="top"><button class="nm" data-a="open" data-id="${id}">${esc(P(id).name)}</button><span>${n2(q)}</span></div><div class="bar" style="width:${Math.max(3,q*cost(id)/(top[0][1]*cost(top[0][0])||1)*100)}%"></div></div>`).join(''):'<p class="mut">لا توجد بيانات لهذا الشهر.</p>'}</details>
@@ -768,13 +769,23 @@ document.addEventListener('toggle',e=>{if(e.target.id==='wx')wxo=e.target.open},
 let day=today();const wake=async()=>{if(!ready)return;const c=sync()||await syncDb();if(c||day!==today()){day=today();if($('#dlg').open)$('#dlg').close();draw()}weekly();getRate();getWx()};setInterval(()=>ready&&getRate(),6e5);addEventListener('online',()=>{rTry=0;if(ready){getRate();getWx()}});
 addEventListener('storage',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
 openBook().then(()=>{draw();if(damaged)toast('كان الدفتر تالفًا، ففتحنا آخر نسخة يومية. يُرجى مراجعة آخر السجلات.');weekly();getWx();getRate()});
-// Work offline. A new version starts by itself, but never while she is selling, typing or answering a question.
-if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let reg=null,seen=0,nu=false;
-  const look=()=>{if(reg&&Date.now()-seen>36e5){seen=Date.now();reg.update().catch(()=>{})}};
-  const swap=()=>{if(nu&&ready&&V==='sell'&&!sub&&!S.sale?.l.length&&!S.sale?.ed&&!$('#dlg').open&&![...document.querySelectorAll('#m input:not([type=file])')].some(e=>e.value||e===document.activeElement)){nu=false;location.reload()}};
-  sw.addEventListener('controllerchange',()=>{if(had){nu=true;swap()}});setInterval(swap,3000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
-  sw.register('sw.js').then(r=>{reg=r;look()}).catch(()=>{})}
+// Work offline. Opening the app loads the newest page when there is internet (see sw.js). If the app stays open, a new version
+// starts by itself on the empty sell screen, or when she leaves the app, but never during a sale, typing or a question.
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,mark="BUILD='"+BUILD+"'";let reg=null,seen=0,nu=false;
+  const look=()=>{if(reg&&!document.hidden&&Date.now()-seen>9e5){seen=Date.now();reg.update().catch(()=>{})}};
+  const idle=()=>ready&&!sub&&!S.sale?.l.length&&!S.sale?.ed&&!$('#dlg').open&&![...document.querySelectorAll('#m input:not([type=file])')].some(e=>e.value!==e.defaultValue||e===document.activeElement);
+  const swap=()=>{if(nu&&(V==='sell'||document.hidden)&&idle()){nu=false;location.reload()}};
+  // The browser says that a new version was saved. Its page is in the newest cache; reload only if it differs from this one.
+  sw.addEventListener('controllerchange',async()=>{try{const k=(await caches.keys()).filter(n=>n.startsWith('shop-book-app-')).pop();if((await(await(await caches.open(k)).match('./')).text()).includes(mark))return}catch(e){}nu=true;swap()});
+  setInterval(()=>{look();swap()},3000);
+  document.addEventListener('visibilitychange',()=>{look();swap()});
+  sw.register('sw.js').then(r=>{reg=r;look()}).catch(()=>{});
+  A.upd=async()=>{toast('جارٍ التحقق من التحديث…');let t='';try{const c=new AbortController(),k=setTimeout(()=>c.abort(),3e4),r=await fetch('./?new='+Date.now(),{cache:'no-store',signal:c.signal});t=r.ok?await r.text():'';clearTimeout(k)}catch(e){}
+    if(!t.includes(KEY)||!t.trimEnd().endsWith('</html>'))return toast('تعذّر التحديث. الإنترنت ضعيف أو مقطوع.');
+    if(t.includes(mark))return toast('هذه أحدث نسخة من التطبيق');
+    try{for(const n of await caches.keys())if(n.startsWith('shop-book-app-'))await(await caches.open(n)).put('./',new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));sessionStorage.setItem('upd','1')}catch(e){}
+    location.reload()};
+  try{if(sessionStorage.getItem('upd')){sessionStorage.removeItem('upd');toast('تم التحديث. نسخة التطبيق: '+VER)}}catch(e){}}
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){} // ask the phone not to clear the book
 }
 </script></body></html>
