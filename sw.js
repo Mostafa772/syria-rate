@@ -1,5 +1,5 @@
 // Keeps the app on the phone, so it opens without internet. The shop's book is stored elsewhere and is never touched here.
-const PRE='shop-book-app-',NAME=PRE+'5ca149ecba';
+const PRE='shop-book-app-',NAME=PRE+'7bf1df9192';
 const FILES={"icon-192.png": "0da7142716c204a1", "icon-512.png": "87289a7a53a7d390", "icon-mask-512.png": "3f9a5dbf39f8f7a5", "manifest.webmanifest": "4b06e803f4d46c58", "f/ibm-plex-sans-arabic-arabic-400-normal.woff2": "1b4244b65b40e531", "f/ibm-plex-sans-arabic-arabic-700-normal.woff2": "2a44540776d2bd5c", "f/ibm-plex-sans-arabic-latin-400-normal.woff2": "637eacdd0dcd5583", "f/ibm-plex-sans-arabic-latin-700-normal.woff2": "5d0e7d15ab9cf994"}; // fonts and icons with their fingerprints
 const print=async r=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
 // A page is trusted only if it arrived whole and is this app, not an error or a page from the network provider.
