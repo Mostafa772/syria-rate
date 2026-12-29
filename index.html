@@ -310,14 +310,14 @@ function alerts(){
 }
 // The two amounts she wants to see at once. They stand under the products, so no product moves under her finger when a sale starts.
 const tiles=()=>{const t=(id,n,l,u)=>`<button class="tile" data-a="nav" data-id="${id}"><span>${n}</span><b>${l}</b><span>${u}</span></button>`,d=m=>m.d===today();
-  return `<div class="two" id="tiles" style="margin-top:14px">${t('log','مبيعات اليوم',li(soldL(d)),usd(S.moves.filter(m=>m.t==='out'&&d(m)).reduce((a,m)=>a+m.q*m.p,0)))}${t('debts','لك عند الزبائن',lira(owedMe()),usd(owedMe()))}</div>`};
+  return `<div class="two" id="tiles" style="margin-top:14px">${t('log','مبيعات اليوم',rt()?li(soldL(d)):'–',usd(S.moves.filter(m=>m.t==='out'&&d(m)).reduce((a,m)=>a+m.q*m.p,0)))}${t('debts','لك عند الزبائن',rt()?lira(owedMe()):'–',usd(owedMe()))}</div>`};
 function vSell(){
   const hello=S.products.length?'':`<div class="box"><p><b>أهلًا بكِ في دفتر المحل</b></p><p class="mut">إذا كان عندك ملف الدفتر، افتحيه هنا لتظهر بضاعتك وحساباتك.</p><button class="go" style="margin-top:8px" data-a="import">فتح ملف الدفتر</button><p class="mut" style="margin-top:8px">أو ابدئي دفترًا جديدًا: اكتبي اسم أول منتج في خانة البحث.</p><input type="file" id="file" hidden></div>`;
-  if(!rt())return hello+rateBox();
+  if(!rt())return hello+rateBox()+tiles();
   const s=sale();s.l.forEach(x=>{if(!x.p)x.p=null}); // an empty or unreadable price goes back to the usual one, in plain sight
   return `${hello}${rateBox()}${s.ed?`<div class="box"><p><b>${s.ed.c?'تعديل بيع بالدين: '+esc(s.ed.c):'تعديل بيع نقدًا'}</b></p><p class="mut">${dm(s.d)}</p><div class="two" style="margin-top:8px"><button data-a="secancel">إلغاء التعديل</button><button class="del" data-a="sdel">حذف البيع</button></div>${s.l.length?s.ed.c?'<button class="lnk" data-a="credit">تغيير المزارع أو المبلغ المدفوع</button><br><button class="lnk" data-a="tocash">تحويله إلى بيع نقدًا</button>':'<button class="lnk" data-a="credit">تحويله إلى دين</button>':''}</div>`:''}${picker('ابحثي عن المنتج')}
   ${s.l.map(x=>`<div class="row"><div class="top"><span class="nm">${esc(P(x.i).name)}</span><b id="lt-${x.i}">${li(lt(x))}</b></div><div class="top" style="margin-top:6px">${step('sell',x.i,x.q,P(x.i).name)}<label class="price">السعر<input data-lp="${x.i}" inputmode="decimal" placeholder="${cost(x.i)?sug(x.i):''}" value="${lp(x)||''}"></label></div><p class="warn" id="ln-${x.i}">${lnote(x)}</p></div>`).join('')}
-  ${s.l.length?dateOpen||s.d&&!s.ed||s.ed?`<label>تاريخ البيع<input id="sd" type="date" max="${today()}" value="${esc(s.d||today())}"></label>`:'<button class="lnk" data-a="sdate">البيع ليس اليوم؟ غيّري التاريخ</button>':''}${s.ed||s.l.length||!S.products.length?'':tiles()}${s.ed?'':`<button class="${s.l.length?'lnk':'wide'}" style="${s.l.length?'display:block':'margin-top:14px'}" data-a="miss">زبون طلب شيئًا ليس عندك؟</button>`}${s.l.length?'':alerts()}`;
+  ${s.l.length?dateOpen||s.d&&!s.ed||s.ed?`<label>تاريخ البيع<input id="sd" type="date" max="${today()}" value="${esc(s.d||today())}"></label>`:'<button class="lnk" data-a="sdate">البيع ليس اليوم؟ غيّري التاريخ</button>':''}${s.ed||s.l.length?'':tiles()}${s.ed?'':`<button class="${s.l.length?'lnk':'wide'}" style="${s.l.length?'display:block':'margin-top:14px'}" data-a="miss">زبون طلب شيئًا ليس عندك؟</button>`}${s.l.length?'':alerts()}`;
 }
 const rest=()=>tot()-numL(sale().paid);
 const oldBal=()=>{const c=byWho(sale().c);return c?acct(c.id,inSale(sale().ed)).bal*rt():0};
@@ -694,6 +694,13 @@ document.addEventListener('toggle',e=>{if(e.target.id==='wx')wxo=e.target.open},
 let day=today();const wake=async()=>{if(!ready)return;const c=sync()||await syncDb();if(c||day!==today()){day=today();if($('#dlg').open)$('#dlg').close();draw()}weekly();getRate();getWx()};setInterval(()=>ready&&getRate(),6e5);addEventListener('online',()=>{rTry=0;if(ready){getRate();getWx()}});
 addEventListener('storage',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('pageshow',wake);
 openBook().then(()=>{draw();if(damaged)toast('كان الدفتر تالفًا، ففتحنا آخر نسخة يومية. راجعي آخر ما سجّلتِ.');weekly();getWx();getRate()});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage?.persist?.().catch(()=>{})}catch(e){} // work offline, and ask the phone not to clear the book
+// Work offline. A new version starts by itself, but never while she is selling, typing or answering a question.
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let reg=null,seen=0,nu=false;
+  const look=()=>{if(reg&&Date.now()-seen>36e5){seen=Date.now();reg.update().catch(()=>{})}};
+  const swap=()=>{if(nu&&ready&&V==='sell'&&!sub&&!S.sale?.l.length&&!S.sale?.ed&&!$('#dlg').open&&![...document.querySelectorAll('#m input:not([type=file])')].some(e=>e.value||e===document.activeElement)){nu=false;location.reload()}};
+  sw.addEventListener('controllerchange',()=>{if(had){nu=true;swap()}});setInterval(swap,3000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+  sw.register('sw.js').then(r=>{reg=r;look()}).catch(()=>{})}
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){} // ask the phone not to clear the book
 }
 </script></body></html>
